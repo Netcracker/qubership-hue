@@ -1,6 +1,6 @@
 ---
 name: qa-hue
-description: Plan and verify testing of a Qubership Hue change when the repository has no automated tests — deploy-based verification of the Hue web UI, PostgreSQL creation and migration, OIDC/LDAP/Kerberos authentication, Hive and Trino editor connectivity, embedded Trino, gateway/ingress and read-only filesystem behaviour. Triggers when the user asks how to test a Hue chart or image change, or why Hue will not start or users cannot log in. Do NOT run automatically.
+description: Plan and verify testing of a Qubership Hue change when the repository has no automated tests — deploy-based verification of the Hue web UI, PostgreSQL creation and migration, OIDC/LDAP/Kerberos authentication, Hive and Trino editor connectivity, embedded Trino, gateway/ingress and read-only filesystem behavior. Triggers when the user asks how to test a Hue chart or image change, or why Hue will not start or users cannot log in. Do NOT run automatically.
 ---
 
 ## Read this first
@@ -10,7 +10,12 @@ The only executable quality gate is a Python lint job (`pythonlint.yml`) over th
 `hue_docker/createdb.py` — black, flake8, mypy, pylint. It runs **only when that file changes**.
 
 So: lint tells you `createdb.py` is well-formed. It says nothing about whether Hue works.
-Every behavioural claim needs a deployment.
+Every behavioral claim needs a deployment.
+
+The upgrade procedure lives in the repository runbook,
+[docs/internal/readme.md](https://github.com/Netcracker/qubership-hue/blob/main/docs/internal/readme.md). It is not
+packaged with this skill, so open it from the repository. When a change comes from a version bump, take the scope and
+the deployment checks from `7.4` of that runbook instead of deriving them again.
 
 ---
 
@@ -35,10 +40,14 @@ running `/bin/createdb.py`.
 `/var/run/secrets/hue/POSTGRES_PASSWORD`, `POSTGRES_ADMIN_USER`, `POSTGRES_ADMIN_PASSWORD`.
 It exits 1 when the admin password is empty.
 
-It does **not** run migrations. Migrations happen only in `hue_docker/get_hive_conf.sh`, and
-that script runs only when `hue.args` is set to `["/bin/get_hive_conf.sh"]`. Even then it
-**exits 0 silently** if any of `AMBARI_USER`, `AMBARI_PASSWORD`, `AMBARI_URL`, `AMBARI_PORT`,
-`CLUSTER_NAME` is unset — leaving the schema un-migrated with a green job.
+`createdb.py` does **not** run migrations. Migrations run every time the Hue container starts.
+The deployment sets no `command` and no `hue.args`, so the image runs its own `CMD
+["./startup.sh"]` (verified against the pinned base image), which runs `./build/env/bin/hue
+migrate` and then supervisor. When `hue.args` is set to `["/bin/get_hive_conf.sh"]`, that script
+replaces `startup.sh`: it fetches the Hadoop configuration, then runs the same `hue migrate` and
+supervisor. That fetch path **exits 0** when any of `AMBARI_USER`, `AMBARI_PASSWORD`,
+`AMBARI_URL`, `AMBARI_PORT`, `CLUSTER_NAME` is unset, so the container stops before migrating and
+before starting Hue.
 
 Consequences for any test plan:
 
@@ -74,7 +83,7 @@ Each is a distinct deployment, not a toggle to skip.
 | External Trino | `hue.interpreters` | **database properties must exist on that Trino** — Hue cannot supply them |
 | Databases common configs | `databasescommon.enabled`, `configs.*` | mongodb / cassandra / redis / tpch properties |
 
-Hue embeds a **specific** Trino image (`release-images.yaml` → `qubership-trino:1.4.0`) and the
+Hue embeds a **specific** Trino image (`release-images.yaml` → `qubership-trino:1.4.1`) and the
 release workflow requires a separate `trino_release` input. An upgrade of the embedded Trino is a
 coordination scenario — test Hue with the exact Trino version that will ship, not `:main`.
 
@@ -100,8 +109,10 @@ coordination scenario — test Hue with the exact Trino version that will ship, 
 ## What a deployment test must include
 
 1. `helm template` renders for the changed values.
-2. Fresh install: postgres DB job **and** schema tables created (inspect PostgreSQL).
-3. Upgrade over an existing Hue DB: existing queries/history preserved, no migration error.
+2. Fresh install: the postgres DB job creates the database and role, then the Hue pod's `hue migrate`
+   creates the schema tables (inspect PostgreSQL for both).
+3. Upgrade over an existing Hue DB: existing queries/history preserved, and `hue migrate --plan`
+   reports no planned operations.
 4. Login works for the deployment's auth backend; for OIDC also verify logout redirect and that
    an admin user sees admin UI.
 5. Query executed end-to-end in the Hive editor **and** in Trino (embedded or external).

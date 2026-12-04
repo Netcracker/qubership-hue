@@ -13,7 +13,7 @@ Navigable index of the Qubership Hue documentation.
 
 ### docs/internal/
 
-- [readme.md](/docs/internal/readme.md) — Repository structure, how to start developing, upgrade strategy, and useful upstream links.
+- [readme.md](/docs/internal/readme.md) — Evergreen upgrade runbook: repository structure, how to start, troubleshooting traps, and the step-by-step procedure for moving to a new community Hue build and a new embedded Trino release.
 - [dev.md](/docs/internal/dev.md) — Deploying Hue with non-Kerberized, non-HA Hadoop for local testing.
 
 ### docs/sources/
