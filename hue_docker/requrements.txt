@@ -2,3 +2,5 @@ mozilla_django_oidc==5.0.2
 pyasn1==0.6.5
 tornado==6.5.9
 sqlparse==0.6.1
+Django==5.2.20
+docutils==0.23.1
