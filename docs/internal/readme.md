@@ -285,7 +285,7 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
 
    ```sh
    docker run --rm --entrypoint /bin/sh gethue/hue:<tag> -c './build/env/bin/pip freeze' > /tmp/base-freeze.txt
-   grep -iE '^(django|mozilla-django-oidc|cryptography|pyasn1|tornado|markdown|sqlparse)==' /tmp/base-freeze.txt
+   grep -iE '^(django|mozilla-django-oidc|cryptography|pyasn1|tornado|markdown|sqlparse|docutils)==' /tmp/base-freeze.txt
    ```
 
    Compare every line and apply three rules:
@@ -296,12 +296,13 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
      patch that upstream has not picked up yet;
    * keep `mozilla_django_oidc` in every case: the chart's OIDC login needs it and the base does not ship it.
 
-   The current base already has Django 5.2.18, `cryptography` 50.0.2, `Markdown` 3.8.1, `sqlparse` 0.6.0 and
-   `pyasn1` 0.6.1. The file therefore keeps six lines. `mozilla_django_oidc` stays because the base lacks it,
-   `pyasn1` and `sqlparse` stay because they are newer than the base, and `tornado` stays as a CVE pin whose
-   base version upstream does not declare. `Django` and `docutils` are CVE patch pins above the base
-   (5.2.18 -> 5.2.20 and 0.23 -> 0.23.1). The Django and `cryptography` pins that were here until December
-   2026 pinned 4.2 and 46 over a 5.2 and 50 base, so the image ran the older libraries.
+   The current base already has Django 5.2.18, `cryptography` 50.0.2, `Markdown` 3.8.1, `sqlparse` 0.6.0,
+   `pyasn1` 0.6.1 and `docutils` 0.23 (a transitive dependency of `python-daemon` 2.2.4). The file therefore
+   keeps six lines. `mozilla_django_oidc` stays because the base lacks it, `pyasn1` and `sqlparse` stay because
+   they are newer than the base, and `tornado` stays as a CVE pin whose base version upstream does not declare.
+   `Django` and `docutils` are CVE patch pins above the base (5.2.18 -> 5.2.20 and 0.23 -> 0.23.1). The Django
+   and `cryptography` pins that were here until December 2026 pinned 4.2 and 46 over a 5.2 and 50 base, so the
+   image ran the older libraries.
 
    `mozilla_django_oidc` 5.0.2 is the newest release, uploaded 2025-12-19, and it declares `Django>=4.2` with
    Django 5.2 among its classifiers. A Django move in the base is the change most likely to break OIDC login,
@@ -329,7 +330,7 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
 
 7. Run a vulnerability pass on the built image. Close patch-level findings by pinning a newer version in
    `requrements.txt`, one library per line, and record the findings that stay open together with the reason.
-   `cryptography`, `pyasn1`, `tornado` and `sqlparse` all arrived this way.
+   `cryptography`, `pyasn1`, `tornado`, `sqlparse`, `Django` and `docutils` all arrived this way.
 
 8. Do not chase the arm64 platform. A buildx run prints an `InvalidBaseImagePlatform` warning for the base
    image, which is expected, see `1.2`.
@@ -598,8 +599,8 @@ installation parameters and that [validation.py](/docker-transfer/validation.py)
      the existing queries and history are still visible in the UI. Use `hue showmigrations --list` for the
      applied-versions listing; `migrate --list` is not a Django option and fails on argument parsing;
    * login works for the deployment's backend; for OIDC also check the logout redirect and that an admin user
-     sees the admin UI. With the Django pin dropped in `2.4`, the image runs the base Django 5.2 for the first
-     time, so exercise the login path first;
+     sees the admin UI. The image now runs Django 5.2 (5.2.20 patch pin) for the first time, so exercise the
+     login path first;
    * a query runs end to end in the Hive editor, and in Trino when `trino.enabled` is on and the catalog for
      the data source is present;
    * readiness and liveness stay green for the configured scheme, HTTPS included;
