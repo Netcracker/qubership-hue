@@ -125,7 +125,7 @@ marker records what the edit is and why, and rewriting markers buries the real d
 
 ### Baseline version pins
 
-The table records the state of the files when this runbook was last edited on 2026-12-04. The image facts were
+The table records the state of the files when this runbook was last edited on 2026-12-16. The image facts were
 read from the image metadata and the upstream sources listed there, not from a deployment. Read the current
 values from the files before changing anything; the numbers move, the locations do not.
 
@@ -133,7 +133,7 @@ values from the files before changing anything; the numbers move, the locations 
 | --- | --- | --- |
 | Hue base image | `gethue/hue:20261105-140101`, built 2026-10-30 from the `master` snapshot `7ad92b1` | `FROM` line in [Dockerfile](/hue_docker/Dockerfile) |
 | Upstream Hue release | `4.12.0`, which the snapshot already contains | `VERSION` at `7ad92b1` |
-| Python pins | `mozilla_django_oidc 5.0.2`, `pyasn1 0.6.5`, `tornado 6.5.9`, `sqlparse 0.6.1` | [requrements.txt](/hue_docker/requrements.txt) |
+| Python pins | `mozilla_django_oidc 5.0.2`, `pyasn1 0.6.5`, `tornado 6.5.9`, `sqlparse 0.6.1`, `Django 5.2.20`, `docutils 0.23.1` | [requrements.txt](/hue_docker/requrements.txt) |
 | Base Python stack | `Django 5.2.18`, `cryptography 50.0.2`, `Markdown 3.8.1`, `sqlparse 0.6.0`, `pyasn1 0.6.1` | `desktop/core/base_requirements.txt` and `tools/docker/hue/Dockerfile` at `7ad92b1` |
 | Chart version | `0.1.0`, equal to `chart-version` in the release workflow | `version` in [Chart.yaml](/chart/helm/hue/Chart.yaml), [helm-charts-release.yaml](/.github/workflows/helm-charts-release.yaml) |
 | Chart `appVersion` | `1.16.0`, inherited from the upstream chart at import and not the Hue version | `appVersion` in [Chart.yaml](/chart/helm/hue/Chart.yaml), see `3.8` |
@@ -297,9 +297,10 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
    * keep `mozilla_django_oidc` in every case: the chart's OIDC login needs it and the base does not ship it.
 
    The current base already has Django 5.2.18, `cryptography` 50.0.2, `Markdown` 3.8.1, `sqlparse` 0.6.0 and
-   `pyasn1` 0.6.1. The file therefore keeps four lines. `mozilla_django_oidc` stays because the base lacks it,
+   `pyasn1` 0.6.1. The file therefore keeps six lines. `mozilla_django_oidc` stays because the base lacks it,
    `pyasn1` and `sqlparse` stay because they are newer than the base, and `tornado` stays as a CVE pin whose
-   base version upstream does not declare. The Django and `cryptography` pins that were here until December
+   base version upstream does not declare. `Django` and `docutils` are CVE patch pins above the base
+   (5.2.18 -> 5.2.20 and 0.23 -> 0.23.1). The Django and `cryptography` pins that were here until December
    2026 pinned 4.2 and 46 over a 5.2 and 50 base, so the image ran the older libraries.
 
    `mozilla_django_oidc` 5.0.2 is the newest release, uploaded 2025-12-19, and it declares `Django>=4.2` with
