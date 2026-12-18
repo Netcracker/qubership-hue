@@ -83,7 +83,7 @@ Each is a distinct deployment, not a toggle to skip.
 | External Trino | `hue.interpreters` | **database properties must exist on that Trino** — Hue cannot supply them |
 | Databases common configs | `databasescommon.enabled`, `configs.*` | mongodb / cassandra / redis / tpch properties |
 
-Hue embeds a **specific** Trino image (`release-images.yaml` → `qubership-trino:1.4.1`) and the
+Hue embeds a **specific** Trino image (`release-images.yaml` → `qubership-trino:1.4.2`) and the
 release workflow requires a separate `trino_release` input. An upgrade of the embedded Trino is a
 coordination scenario — test Hue with the exact Trino version that will ship, not `:main`.
 
