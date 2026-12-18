@@ -137,7 +137,7 @@ values from the files before changing anything; the numbers move, the locations 
 | Base Python stack | `Django 5.2.18`, `cryptography 50.0.2`, `Markdown 3.8.1`, `sqlparse 0.6.0`, `pyasn1 0.6.1` | `desktop/core/base_requirements.txt` and `tools/docker/hue/Dockerfile` at `7ad92b1` |
 | Chart version | `0.1.0`, equal to `chart-version` in the release workflow | `version` in [Chart.yaml](/chart/helm/hue/Chart.yaml), [helm-charts-release.yaml](/.github/workflows/helm-charts-release.yaml) |
 | Chart `appVersion` | `1.16.0`, inherited from the upstream chart at import and not the Hue version | `appVersion` in [Chart.yaml](/chart/helm/hue/Chart.yaml), see `3.8` |
-| Embedded Trino | `ghcr.io/netcracker/qubership-trino:1.4.1` | [release-images.yaml](/chart/helm/hue/release-images.yaml); `trino.image` in `values.yaml` stays `:main` |
+| Embedded Trino | `ghcr.io/netcracker/qubership-trino:1.4.2` | [release-images.yaml](/chart/helm/hue/release-images.yaml); `trino.image` in `values.yaml` stays `:main` |
 | Runtime images | `ghcr.io/netcracker/qubership-hue:main`, `ghcr.io/netcracker/qubership-hue-transfer:main` | [release-images.yaml](/chart/helm/hue/release-images.yaml) |
 | QA skill pins | base image tag, `appVersion 1.16.0`, embedded Trino release | [qa-hue SKILL.md](/agent-packages/qa-hue/.apm/skills/qa-hue/SKILL.md) |
 
@@ -222,7 +222,7 @@ the one pin whose base version is not declared upstream, so its comparison needs
 5. Pick the embedded Trino release: the newest release on the
    [qubership-trino releases](https://github.com/Netcracker/qubership-trino/releases) page. The pin never lags
    that page; when it does, closing the gap belongs to this update rather than to the next one. Release tags
-   use the `x.y.z` form, and the `1.4.0` and `1.4.1` image indexes both list `linux/amd64` and `linux/arm64`
+   use the `x.y.z` form, and the `1.4.0` and `1.4.2` image indexes both list `linux/amd64` and `linux/arm64`
    (checked 2026-12-04).
 
 6. Record the baseline before touching anything: the `FROM` tag with both image timestamps, the
@@ -498,7 +498,7 @@ installation parameters and that [validation.py](/docker-transfer/validation.py)
    and uses `containerPort: 8080`. A release that moves the launcher, the health check, the catalog directory
    or the history file breaks the deployment, and the pull request has to say how each change is handled.
 
-   The `1.4.1` release keeps all of it (checked 2026-12-04 against the tag, not by deploying): it builds on
+   The `1.4.2` release keeps all of it (checked 2026-12-04 against the tag, not by deploying): it builds on
    `trinodb/trino:484`, and its entrypoint still ends in
    `exec /usr/lib/trino/bin/launcher run --etc-dir /etc/trino`. It creates the writable
    `/java-security/cacerts` and reads certificates from `/home/trino/trustcerts`. The base image copies the
@@ -512,7 +512,7 @@ installation parameters and that [validation.py](/docker-transfer/validation.py)
    ```
 
 4. Check the connectors the chart ships. `databasescommon.configs` creates catalog files for `mongodb`,
-   `cassandra`, `redis` and `tpch`, and the Trino image has to carry those plugins. The `1.4.1` Dockerfile
+   `cassandra`, `redis` and `tpch`, and the Trino image has to carry those plugins. The `1.4.2` Dockerfile
    removes only the `pinot` and `ranger` plugins, so the four remain (checked 2026-12-04). A release that
    removes a plugin makes the catalog fail to load, which surfaces as a Trino startup error rather than a
    missing catalog.
