@@ -133,8 +133,8 @@ values from the files before changing anything; the numbers move, the locations 
 | --- | --- | --- |
 | Hue base image | `gethue/hue:20261105-140101`, built 2026-10-30 from the `master` snapshot `7ad92b1` | `FROM` line in [Dockerfile](/hue_docker/Dockerfile) |
 | Upstream Hue release | `4.12.0`, which the snapshot already contains | `VERSION` at `7ad92b1` |
-| Python pins | `mozilla_django_oidc 5.0.2`, `pyasn1 0.6.5`, `tornado 6.5.9`, `sqlparse 0.6.1`, `Django 5.2.20`, `docutils 0.23.1` | [requrements.txt](/hue_docker/requrements.txt) |
-| Base Python stack | `Django 5.2.18`, `cryptography 50.0.2`, `Markdown 3.8.1`, `sqlparse 0.6.0`, `pyasn1 0.6.1` | `desktop/core/base_requirements.txt` and `tools/docker/hue/Dockerfile` at `7ad92b1` |
+| Python pins | `mozilla_django_oidc 5.0.2`, `pyasn1 0.6.5`, `sqlparse 0.6.1`, `Django 5.2.20`, `docutils 0.23.1` | [requrements.txt](/hue_docker/requrements.txt) |
+| Base Python stack | `Django 5.2.18`, `cryptography 50.0.2`, `Markdown 3.8.1`, `sqlparse 0.6.0`, `pyasn1 0.6.1`, `tornado 6.6` | `desktop/core/base_requirements.txt` and `tools/docker/hue/Dockerfile` at `7ad92b1`; `tornado` from `pip freeze` in the base image |
 | Chart version | `0.1.0`, equal to `chart-version` in the release workflow | `version` in [Chart.yaml](/chart/helm/hue/Chart.yaml), [helm-charts-release.yaml](/.github/workflows/helm-charts-release.yaml) |
 | Chart `appVersion` | `1.16.0`, inherited from the upstream chart at import and not the Hue version | `appVersion` in [Chart.yaml](/chart/helm/hue/Chart.yaml), see `3.8` |
 | Embedded Trino | `ghcr.io/netcracker/qubership-trino:1.4.2` | [release-images.yaml](/chart/helm/hue/release-images.yaml); `trino.image` in `values.yaml` stays `:main` |
@@ -142,8 +142,9 @@ values from the files before changing anything; the numbers move, the locations 
 | QA skill pins | base image tag, `appVersion 1.16.0`, embedded Trino release | [qa-hue SKILL.md](/agent-packages/qa-hue/.apm/skills/qa-hue/SKILL.md) |
 
 A line in `requrements.txt` has to beat the base version. A pin below it downgrades the image, which is how
-Django 4.2 and `cryptography` 46 were shipped over a base that already had 5.2 and 50; see `2.4`. `tornado` is
-the one pin whose base version is not declared upstream, so its comparison needs `pip freeze` from the image.
+Django 4.2 and `cryptography` 46 were shipped over a base that already had 5.2 and 50, and how `tornado` 6.5.9
+was removed in `d395fe4` over a base that ships 6.6; see `2.4`. `tornado` is the one dependency whose base
+version upstream does not declare, so its comparison needs `pip freeze` from the image.
 
 ### 1. Prepare the update
 
@@ -297,12 +298,13 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
    * keep `mozilla_django_oidc` in every case: the chart's OIDC login needs it and the base does not ship it.
 
    The current base already has Django 5.2.18, `cryptography` 50.0.2, `Markdown` 3.8.1, `sqlparse` 0.6.0,
-   `pyasn1` 0.6.1 and `docutils` 0.23 (a transitive dependency of `python-daemon` 2.2.4). The file therefore
-   keeps six lines. `mozilla_django_oidc` stays because the base lacks it, `pyasn1` and `sqlparse` stay because
-   they are newer than the base, and `tornado` stays as a CVE pin whose base version upstream does not declare.
-   `Django` and `docutils` are CVE patch pins above the base (5.2.18 -> 5.2.20 and 0.23 -> 0.23.1). The Django
-   and `cryptography` pins that were here until December 2026 pinned 4.2 and 46 over a 5.2 and 50 base, so the
-   image ran the older libraries.
+   `pyasn1` 0.6.1, `docutils` 0.23 (a transitive dependency of `python-daemon` 2.2.4) and `tornado` 6.6. The
+   file therefore keeps five lines. `mozilla_django_oidc` stays because the base lacks it, `pyasn1` and
+   `sqlparse` stay because they are newer than the base, and `Django` and `docutils` are CVE patch pins above
+   the base (5.2.18 -> 5.2.20 and 0.23 -> 0.23.1). `tornado` is not pinned: the 6.5.9 pin added in `bb500fe`
+   was below the base 6.6 and downgraded the image, so `d395fe4` removed it. The Django and `cryptography` pins
+   that were here until December 2026 pinned 4.2 and 46 over a 5.2 and 50 base, so the image ran the older
+   libraries.
 
    `mozilla_django_oidc` 5.0.2 is the newest release, uploaded 2025-12-19, and it declares `Django>=4.2` with
    Django 5.2 among its classifiers. A Django move in the base is the change most likely to break OIDC login,
@@ -330,7 +332,8 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
 
 7. Run a vulnerability pass on the built image. Close patch-level findings by pinning a newer version in
    `requrements.txt`, one library per line, and record the findings that stay open together with the reason.
-   `cryptography`, `pyasn1`, `tornado`, `sqlparse`, `Django` and `docutils` all arrived this way.
+   `cryptography`, `pyasn1`, `tornado`, `sqlparse`, `Django` and `docutils` all arrived this way; the `tornado`
+   pin was later removed in `d395fe4` because it was below the base 6.6.
 
 8. Do not chase the arm64 platform. A buildx run prints an `InvalidBaseImagePlatform` warning for the base
    image, which is expected, see `1.2`.
