@@ -143,8 +143,8 @@ values from the files before changing anything; the numbers move, the locations 
 
 A line in `requrements.txt` has to beat the base version. A pin below it downgrades the image, which is how
 Django 4.2 and `cryptography` 46 were shipped over a base that already had 5.2 and 50, and how `tornado` 6.5.9
-was removed in `d395fe4` over a base that ships 6.6; see `2.4`. `tornado` is the one dependency whose base
-version upstream does not declare, so its comparison needs `pip freeze` from the image.
+was shipped over a base with 6.6; see `2.4`. `tornado` is the one dependency whose base version upstream does
+not declare, so its comparison needs `pip freeze` from the image.
 
 ### 1. Prepare the update
 
@@ -302,7 +302,7 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
    file therefore keeps five lines. `mozilla_django_oidc` stays because the base lacks it, `pyasn1` and
    `sqlparse` stay because they are newer than the base, and `Django` and `docutils` are CVE patch pins above
    the base (5.2.18 -> 5.2.20 and 0.23 -> 0.23.1). `tornado` is not pinned: the 6.5.9 pin added in `bb500fe`
-   was below the base 6.6 and downgraded the image, so `d395fe4` removed it. The Django and `cryptography` pins
+   was below the base 6.6 and downgraded the image, so `#48` removed it. The Django and `cryptography` pins
    that were here until December 2026 pinned 4.2 and 46 over a 5.2 and 50 base, so the image ran the older
    libraries.
 
@@ -333,7 +333,7 @@ delete the startup rewrite. In an interactive run, ask instead of stopping.
 7. Run a vulnerability pass on the built image. Close patch-level findings by pinning a newer version in
    `requrements.txt`, one library per line, and record the findings that stay open together with the reason.
    `cryptography`, `pyasn1`, `tornado`, `sqlparse`, `Django` and `docutils` all arrived this way; the `tornado`
-   pin was later removed in `d395fe4` because it was below the base 6.6.
+   pin was later removed in `#48` because it was below the base 6.6.
 
 8. Do not chase the arm64 platform. A buildx run prints an `InvalidBaseImagePlatform` warning for the base
    image, which is expected, see `1.2`.
