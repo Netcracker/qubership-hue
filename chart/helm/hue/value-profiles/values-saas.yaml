@@ -1,0 +1,79 @@
+# SaaS deployment: Qubership platform integration parameters.
+GATEWAY_SYSTEM_TYPE: "gateway-api-default"
+GATEWAY_SYSTEM_NAME: "default-external-gateway"
+GATEWAY_SYSTEM_NAMESPACE: "gateway-system"
+
+ingress:
+  create: false
+
+gateway:
+  enabled: true
+  hostnames:
+    - "hue.example.com"
+  rules:
+    - path:
+        type: PathPrefix
+        value: /
+      backendRefs:
+        - port: 8888
+  redirectRoute:
+    enabled: true
+
+hue:
+  replicas: 1
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+    requests:
+      cpu: "300m"
+      memory: "500Mi"
+  database:
+    host: pg-patroni.postgres.svc
+    port: 5432
+    user: hue
+    password: hue-password
+    name: hue
+    adminUser: postgres
+    adminPassword: postgres-password
+  podSecurityContext:
+    runAsUser: 1001
+    runAsGroup: 1001
+    fsGroup: 1001
+  securityContext:
+    capabilities:
+      drop:
+        - ALL
+    seccompProfile:
+      type: RuntimeDefault
+    allowPrivilegeEscalation: false
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+
+createDBJob:
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 300m
+      memory: 300Mi
+
+trino:
+  enabled: true
+  replicas: 1
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 800Mi
+
+certManagerInegration:
+  enabled: true
+  secretName: hue-tls-cm
+  duration: 365
+  subjectAlternativeName:
+    additionalDnsNames:
+      - hue.example.com
