@@ -1,0 +1,10 @@
+# Minimal deployment: required parameters only, no resources.
+hue:
+  database:
+    host: pg-patroni.postgres.svc
+    port: 5432
+    user: hue
+    password: hue-password
+    name: hue
+    adminUser: postgres
+    adminPassword: postgres-password

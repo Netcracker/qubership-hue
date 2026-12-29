@@ -1,0 +1,73 @@
+# Maximum set of options that covers most deployment cases.
+hue:
+  replicas: 2
+  resources:
+    limits:
+      cpu: "1000m"
+      memory: "2Gi"
+    requests:
+      cpu: "300m"
+      memory: "500Mi"
+  database:
+    host: pg-patroni.postgres.svc
+    port: 5432
+    user: hue
+    password: hue-password
+    name: hue
+    adminUser: postgres
+    adminPassword: postgres-password
+  service:
+    annotations:
+      example.com/service: hue
+
+GATEWAY_SYSTEM_TYPE: "legacy-ingress"
+ingress:
+  create: true
+  type: "nginx"
+  domain: "hue.example.com"
+  tls:
+    enabled: true
+    secretName: hue-tls
+  extraHosts:
+    - "hue-alt.example.com"
+
+hive:
+  site: |
+    <configuration>
+      <property>
+        <name>hive.server2.thrift.port</name>
+        <value>10000</value>
+      </property>
+    </configuration>
+
+ssl:
+  enabled: true
+  cacerts: |
+    -----BEGIN CERTIFICATE-----
+    PLACEHOLDER
+    -----END CERTIFICATE-----
+
+databasescommon:
+  enabled: true
+
+trino:
+  enabled: true
+  replicas: 1
+  resources:
+    limits:
+      cpu: 500m
+      memory: 1Gi
+    requests:
+      cpu: 200m
+      memory: 800Mi
+  service:
+    annotations:
+      example.com/service: trino
+
+certManagerInegration:
+  enabled: true
+  secretName: hue-tls-cm
+  duration: 365
+  subjectAlternativeName:
+    additionalDnsNames:
+      - hue.example.com
