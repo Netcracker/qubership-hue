@@ -4,384 +4,8 @@
   "description": "Schema for the Hue and Trino Helm chart values. Some Kubernetes object definitions are derived from https://github.com/yannh/kubernetes-json-schema.",
   "type": "object",
   "definitions": {
-    "io.k8s.api.core.v1.SELinuxOptions": {
-      "description": "SELinuxOptions are the labels to be applied to the container",
-      "properties": {
-        "level": {
-          "description": "Level is SELinux level label that applies to the container.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "role": {
-          "description": "Role is a SELinux role label that applies to the container.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "type": {
-          "description": "Type is a SELinux type label that applies to the container.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "user": {
-          "description": "User is a SELinux user label that applies to the container.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "type": [
-        "object",
-        "null"
-      ],
-      "additionalProperties": false
-    },
-    "io.k8s.api.core.v1.AppArmorProfile": {
-      "description": "AppArmorProfile defines a pod or container's AppArmor settings.",
-      "properties": {
-        "localhostProfile": {
-          "description": "localhostProfile indicates a profile loaded on the node that should be used. The profile must be preconfigured on the node to work. Must match the loaded name of the profile. Must be set if and only if type is \"Localhost\".",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "type": {
-          "description": "type indicates which kind of AppArmor profile will be applied. Valid options are:\n  Localhost - a profile pre-loaded on the node.\n  RuntimeDefault - the container runtime's default profile.\n  Unconfined - no AppArmor enforcement.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "type": [
-        "object",
-        "null"
-      ],
-      "x-kubernetes-unions": [
-        {
-          "discriminator": "type",
-          "fields-to-discriminateBy": {
-            "localhostProfile": "LocalhostProfile"
-          }
-        }
-      ],
-      "additionalProperties": false
-    },
-    "io.k8s.api.core.v1.SeccompProfile": {
-      "description": "SeccompProfile defines a pod/container's seccomp profile settings. Only one profile source may be set.",
-      "properties": {
-        "localhostProfile": {
-          "description": "localhostProfile indicates a profile defined in a file on the node should be used. The profile must be preconfigured on the node to work. Must be a descending path, relative to the kubelet's configured seccomp profile location. Must be set if type is \"Localhost\". Must NOT be set for any other type.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "type": {
-          "description": "type indicates which kind of seccomp profile will be applied. Valid options are:\n\nLocalhost - a profile defined in a file on the node should be used. RuntimeDefault - the container runtime default profile should be used. Unconfined - no profile should be applied.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "type"
-      ],
-      "type": [
-        "object",
-        "null"
-      ],
-      "x-kubernetes-unions": [
-        {
-          "discriminator": "type",
-          "fields-to-discriminateBy": {
-            "localhostProfile": "LocalhostProfile"
-          }
-        }
-      ],
-      "additionalProperties": false
-    },
-    "io.k8s.api.core.v1.Sysctl": {
-      "description": "Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported sysctls (by the container runtime) might fail to launch. Note that this field cannot be set when spec.os.name is windows.",
-      "items": {
-        "description": "Sysctl defines a kernel parameter to be set",
-        "properties": {
-          "name": {
-            "description": "Name of a property to set",
-            "type": "string"
-          },
-          "value": {
-            "description": "Value of a property to set",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "value"
-        ],
-        "type": [
-          "object",
-          "null"
-        ]
-      },
-      "type": [
-        "array",
-        "null"
-      ],
-      "x-kubernetes-list-type": "atomic",
-      "additionalProperties": false
-    },
-    "io.k8s.api.core.v1.WindowsSecurityContextOptions": {
-      "description": "WindowsSecurityContextOptions contain Windows-specific options and credentials.",
-      "properties": {
-        "gmsaCredentialSpec": {
-          "description": "GMSACredentialSpec is where the GMSA admission webhook (https://github.com/kubernetes-sigs/windows-gmsa) inlines the contents of the GMSA credential spec named by the GMSACredentialSpecName field.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "gmsaCredentialSpecName": {
-          "description": "GMSACredentialSpecName is the name of the GMSA credential spec to use.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "hostProcess": {
-          "description": "HostProcess determines if a container should be run as a 'Host Process' container. All of a Pod's containers must have the same effective HostProcess value (it is not allowed to have a mix of HostProcess containers and non-HostProcess containers). In addition, if HostProcess is true then HostNetwork must also be set to true.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "runAsUserName": {
-          "description": "The UserName in Windows to run the entrypoint of the container process. Defaults to the user specified in image metadata if unspecified. May also be set in PodSecurityContext. If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.",
-          "type": [
-            "string",
-            "null"
-          ]
-        }
-      },
-      "type": [
-        "object",
-        "null"
-      ],
-      "additionalProperties": false
-    },
-    "io.k8s.api.core.v1.Capabilities": {
-      "description": "Adds and removes POSIX capabilities from running containers.",
-      "properties": {
-        "add": {
-          "description": "Added capabilities",
-          "items": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "x-kubernetes-list-type": "atomic"
-        },
-        "drop": {
-          "description": "Removed capabilities",
-          "items": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "type": [
-            "array",
-            "null"
-          ],
-          "x-kubernetes-list-type": "atomic"
-        }
-      },
-      "type": [
-        "object",
-        "null"
-      ],
-      "additionalProperties": false
-    },
-    "io.k8s.api.core.v1.PodSecurityContext": {
-      "description": "PodSecurityContext holds pod-level security attributes and common container settings. Some fields are also present in container.securityContext.  Field values of container.securityContext take precedence over field values of PodSecurityContext.",
-      "properties": {
-        "appArmorProfile": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.AppArmorProfile",
-          "description": "appArmorProfile is the AppArmor options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows."
-        },
-        "fsGroup": {
-          "description": "A special supplemental group that applies to all containers in a pod. Some volume types allow the Kubelet to change the ownership of that volume to be owned by the pod:\n\n1. The owning GID will be the FSGroup 2. The setgid bit is set (new files created in the volume will be owned by FSGroup) 3. The permission bits are OR'd with rw-rw----\n\nIf unset, the Kubelet will not modify the ownership and permissions of any volume. Note that this field cannot be set when spec.os.name is windows.",
-          "format": "int64",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "fsGroupChangePolicy": {
-          "description": "fsGroupChangePolicy defines behavior of changing ownership and permission of the volume before being exposed inside Pod. This field will only apply to volume types which support fsGroup based ownership(and permissions). It will have no effect on ephemeral volume types such as: secret, configmaps and emptydir. Valid values are \"OnRootMismatch\" and \"Always\". If not specified, \"Always\" is used. Note that this field cannot be set when spec.os.name is windows.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "runAsGroup": {
-          "description": "The GID to run the entrypoint of the container process. Uses runtime default if unset. May also be set in SecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence for that container. Note that this field cannot be set when spec.os.name is windows.",
-          "format": "int64",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "runAsNonRoot": {
-          "description": "Indicates that the container must run as a non-root user. If true, the Kubelet will validate the image at runtime to ensure that it does not run as UID 0 (root) and fail to start the container if it does. If unset or false, no such validation will be performed. May also be set in SecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "runAsUser": {
-          "description": "The UID to run the entrypoint of the container process. Defaults to user specified in image metadata if unspecified. May also be set in SecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence for that container. Note that this field cannot be set when spec.os.name is windows.",
-          "format": "int64",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "seLinuxOptions": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.SELinuxOptions",
-          "description": "The SELinux context to be applied to all containers. If unspecified, the container runtime will allocate a random SELinux context for each container.  May also be set in SecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence for that container. Note that this field cannot be set when spec.os.name is windows."
-        },
-        "seccompProfile": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.SeccompProfile",
-          "description": "The seccomp options to use by the containers in this pod. Note that this field cannot be set when spec.os.name is windows."
-        },
-        "supplementalGroups": {
-          "description": "A list of groups applied to the first process run in each container, in addition to the container's primary GID and fsGroup (if specified).  If the SupplementalGroupsPolicy feature is enabled, the supplementalGroupsPolicy field determines whether these are in addition to or instead of any group memberships defined in the container image. If unspecified, no additional groups are added, though group memberships defined in the container image may still be used, depending on the supplementalGroupsPolicy field. Note that this field cannot be set when spec.os.name is windows.",
-          "items": {
-            "format": "int64",
-            "type": [
-              "integer",
-              "null"
-            ]
-          },
-          "type": "array",
-          "x-kubernetes-list-type": "atomic"
-        },
-        "supplementalGroupsPolicy": {
-          "description": "Defines how supplemental groups of the first container processes are calculated. Valid values are \"Merge\" and \"Strict\". If not specified, \"Merge\" is used. (Alpha) Using the field requires the SupplementalGroupsPolicy feature gate to be enabled and the container runtime must implement support for this feature. Note that this field cannot be set when spec.os.name is windows.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "sysctls": {
-          "description": "Sysctls hold a list of namespaced sysctls used for the pod. Pods with unsupported sysctls (by the container runtime) might fail to launch. Note that this field cannot be set when spec.os.name is windows.",
-          "items": {
-            "$ref": "#/definitions/io.k8s.api.core.v1.Sysctl"
-          },
-          "type": "array",
-          "x-kubernetes-list-type": "atomic"
-        },
-        "windowsOptions": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.WindowsSecurityContextOptions",
-          "description": "The Windows specific settings applied to all containers. If unspecified, the options within a container's SecurityContext will be used. If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence. Note that this field cannot be set when spec.os.name is linux."
-        }
-      },
-      "type": "object",
-      "additionalProperties": false
-    },
-    "io.k8s.api.core.v1.SecurityContext": {
-      "description": "SecurityContext holds security configuration that will be applied to a container. Some fields are present in both SecurityContext and PodSecurityContext.  When both are set, the values in SecurityContext take precedence.",
-      "properties": {
-        "allowPrivilegeEscalation": {
-          "description": "AllowPrivilegeEscalation controls whether a process can gain more privileges than its parent process. This bool directly controls if the no_new_privs flag will be set on the container process. AllowPrivilegeEscalation is true always when the container is: 1) run as Privileged 2) has CAP_SYS_ADMIN Note that this field cannot be set when spec.os.name is windows.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "appArmorProfile": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.AppArmorProfile",
-          "description": "appArmorProfile is the AppArmor options to use by this container. If set, this profile overrides the pod's appArmorProfile. Note that this field cannot be set when spec.os.name is windows."
-        },
-        "capabilities": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.Capabilities",
-          "description": "The capabilities to add/drop when running containers. Defaults to the default set of capabilities granted by the container runtime. Note that this field cannot be set when spec.os.name is windows."
-        },
-        "privileged": {
-          "description": "Run container in privileged mode. Processes in privileged containers are essentially equivalent to root on the host. Defaults to false. Note that this field cannot be set when spec.os.name is windows.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "procMount": {
-          "description": "procMount denotes the type of proc mount to use for the containers. The default value is Default which uses the container runtime defaults for readonly paths and masked paths. This requires the ProcMountType feature flag to be enabled. Note that this field cannot be set when spec.os.name is windows.",
-          "type": [
-            "string",
-            "null"
-          ]
-        },
-        "readOnlyRootFilesystem": {
-          "description": "Whether this container has a read-only root filesystem. Default is false. Note that this field cannot be set when spec.os.name is windows.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "runAsGroup": {
-          "description": "The GID to run the entrypoint of the container process. Uses runtime default if unset. May also be set in PodSecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence. Note that this field cannot be set when spec.os.name is windows.",
-          "format": "int64",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "runAsNonRoot": {
-          "description": "Indicates that the container must run as a non-root user. If true, the Kubelet will validate the image at runtime to ensure that it does not run as UID 0 (root) and fail to start the container if it does. If unset or false, no such validation will be performed. May also be set in PodSecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence.",
-          "type": [
-            "boolean",
-            "null"
-          ]
-        },
-        "runAsUser": {
-          "description": "The UID to run the entrypoint of the container process. Defaults to user specified in image metadata if unspecified. May also be set in PodSecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence. Note that this field cannot be set when spec.os.name is windows.",
-          "format": "int64",
-          "type": [
-            "integer",
-            "null"
-          ]
-        },
-        "seLinuxOptions": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.SELinuxOptions",
-          "description": "The SELinux context to be applied to the container. If unspecified, the container runtime will allocate a random SELinux context for each container.  May also be set in PodSecurityContext.  If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence. Note that this field cannot be set when spec.os.name is windows."
-        },
-        "seccompProfile": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.SeccompProfile",
-          "description": "The seccomp options to use by this container. If seccomp options are provided at both the pod & container level, the container options override the pod options. Note that this field cannot be set when spec.os.name is windows."
-        },
-        "windowsOptions": {
-          "$ref": "#/definitions/io.k8s.api.core.v1.WindowsSecurityContextOptions",
-          "description": "The Windows specific settings applied to all containers. If unspecified, the options from the PodSecurityContext will be used. If set in both SecurityContext and PodSecurityContext, the value specified in SecurityContext takes precedence. Note that this field cannot be set when spec.os.name is linux."
-        }
-      },
-      "type": [
-        "object",
-        "null"
-      ],
-      "additionalProperties": false
-    },
     "io.k8s.apimachinery.pkg.api.resource.Quantity": {
+      "description": "Kubernetes resource quantity value.",
       "oneOf": [
         {
           "type": "string"
@@ -489,6 +113,35 @@
           "type": "integer",
           "default": 1
         },
+        "affinity": {
+          "type": "object",
+          "description": "Affinity scheduling rules for Hue pods.",
+          "default": {}
+        },
+        "args": {
+          "type": "array",
+          "description": "Additional arguments passed to the Hue container.",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "nodeSelector": {
+          "type": "object",
+          "description": "Node selector for Hue pods.",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tolerations": {
+          "type": "array",
+          "description": "Tolerations for Hue pods.",
+          "default": [],
+          "items": {
+            "type": "object"
+          }
+        },
         "resources": {
           "$ref": "#/definitions/io.k8s.api.core.v1.ResourceRequirements",
           "description": "Compute Resources required by hue container. More info: https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/",
@@ -577,6 +230,11 @@
               "description": "The password for connecting to the database.",
               "type": "string",
               "default": "admin password"
+            },
+            "password_script": {
+              "type": "string",
+              "description": "Optional script used to obtain the Hue database password.",
+              "default": ""
             }
           }
         },
@@ -586,32 +244,12 @@
           "default": "Always"
         },
         "podSecurityContext": {
-          "description": "Pod-level security context for hue pods.",
           "type": "object",
-          "$ref": "#/definitions/io.k8s.api.core.v1.PodSecurityContext",
-          "default": {
-            "runAsUser": 1001,
-            "fsGroup": 1001,
-            "runAsGroup": 1001
-          }
+          "description": "Pod-level security context for hue pods."
         },
         "securityContext": {
-          "description": "Container-level security context for hue containers.",
           "type": "object",
-          "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext",
-          "default": {
-            "readOnlyRootFilesystem": true,
-            "allowPrivilegeEscalation": false,
-            "runAsNonRoot": true,
-            "capabilities": {
-              "drop": [
-                "ALL"
-              ]
-            },
-            "seccompProfile": {
-              "type": "RuntimeDefault"
-            }
-          }
+          "description": "Container-level security context for hue containers."
         },
         "hostAliases": {
           "description": "Host aliases for hue pods.",
@@ -678,6 +316,14 @@
           "type": "string",
           "default": ""
         },
+        "extraHosts": {
+          "type": "array",
+          "description": "Additional host names included in the Ingress TLS configuration.",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
         "tls": {
           "description": "TLS configuration for the ingress controller.",
           "type": "object",
@@ -690,7 +336,7 @@
             "secretName": {
               "description": "The name of the secret containing the TLS certificate.",
               "type": "string",
-              "default": null
+              "default": ""
             }
           }
         },
@@ -797,6 +443,14 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "additionalConfigs": {
+          "type": "object",
+          "description": "Additional database configuration JSON files for Trino.",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          }
         }
       }
     },
@@ -831,6 +485,35 @@
             "null"
           ],
           "default": null
+        },
+        "annotations": {
+          "type": "object",
+          "description": "Annotations to add to the Trino deployment.",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "affinity": {
+          "type": "object",
+          "description": "Affinity scheduling rules for Trino pods.",
+          "default": {}
+        },
+        "nodeSelector": {
+          "type": "object",
+          "description": "Node selector for Trino pods.",
+          "default": {},
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tolerations": {
+          "type": "array",
+          "description": "Tolerations for Trino pods.",
+          "default": [],
+          "items": {
+            "type": "object"
+          }
         },
         "livenessProbe": {
           "description": "The liveness probe for the Trino container.",
@@ -869,31 +552,12 @@
           }
         },
         "securityContext": {
-          "description": "Security context for the Trino container.",
           "type": "object",
-          "$ref": "#/definitions/io.k8s.api.core.v1.SecurityContext",
-          "default": {
-            "readOnlyRootFilesystem": true,
-            "allowPrivilegeEscalation": false,
-            "runAsNonRoot": true,
-            "capabilities": {
-              "drop": [
-                "ALL"
-              ]
-            },
-            "seccompProfile": {
-              "type": "RuntimeDefault"
-            }
-          }
+          "description": "Security context for the Trino container."
         },
         "podSecurityContext": {
-          "description": "Pod-level security context for the Trino pods.",
           "type": "object",
-          "$ref": "#/definitions/io.k8s.api.core.v1.PodSecurityContext",
-          "default": {
-            "runAsUser": 1000,
-            "fsGroup": 1000
-          }
+          "description": "Pod-level security context for the Trino pods."
         },
         "hostAliases": {
           "description": "Host aliases for the Trino pods.",
@@ -1050,6 +714,50 @@
       "default": [],
       "items": {
         "type": "object"
+      }
+    },
+    "labels": {
+      "type": "object",
+      "description": "Additional labels to add to the Hue extra secrets.",
+      "default": {},
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "podAnnotations": {
+      "type": "object",
+      "description": "Annotations to add to the Hue pods.",
+      "default": {},
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "podLabels": {
+      "type": "object",
+      "description": "Labels to add to the Hue pods.",
+      "default": {},
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "serviceAccount": {
+      "type": "object",
+      "description": "Service account configuration for Hue pods.",
+      "default": {
+        "create": false,
+        "name": ""
+      },
+      "properties": {
+        "create": {
+          "type": "boolean",
+          "description": "Specifies whether a service account should be created.",
+          "default": false
+        },
+        "name": {
+          "type": "string",
+          "description": "The name of the service account to use.",
+          "default": ""
+        }
       }
     },
     "gateway": {
@@ -1213,6 +921,16 @@
       "type": "string",
       "description": "The PaaS platform where Hue is being deployed to."
     },
+    "hueComponentLabel": {
+      "type": "string",
+      "description": "Value for the app.kubernetes.io/component label of Hue resources.",
+      "default": "hue"
+    },
+    "trinoComponentLabel": {
+      "type": "string",
+      "description": "Value for the app.kubernetes.io/component label of Trino resources.",
+      "default": "trino"
+    },
     "GATEWAY_SYSTEM_TYPE": {
       "description": "The mode of Gateway applications must use during installation: \"legacy-ingress\", \"gateway-api-default\", or \"legacy-ingress, gateway-api-default\" for both.",
       "type": "string",
@@ -1227,6 +945,16 @@
       "description": "The namespace of the Gateway API Gateway controller, used as spec.parentRefs.namespace on HTTPRoute resources.",
       "type": "string",
       "default": "gateway-system"
+    },
+    "nameOverride": {
+      "type": "string",
+      "description": "Override the chart name.",
+      "default": ""
+    },
+    "fullnameOverride": {
+      "type": "string",
+      "description": "Override the fully qualified chart name.",
+      "default": ""
     }
   }
 }

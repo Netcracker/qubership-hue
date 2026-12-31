@@ -1,3 +1,14 @@
+nameOverride: ""
+fullnameOverride: ""
+
+labels: {}
+podAnnotations: {}
+podLabels: {}
+
+serviceAccount:
+  create: false
+  name: ""
+
 env: ~
 #  - name: REQUESTS_CA_BUNDLE
 #    value: /home/hue/trustcerts/ca.crt
@@ -15,6 +26,10 @@ image:
 hue:
   priorityClassName: ~
   replicas: 1
+  affinity: {}
+  args: []
+  nodeSelector: {}
+  tolerations: []
   resources:
     limits:
       cpu: "300m"
@@ -37,6 +52,7 @@ hue:
     port: 5432
     user: "user"
     password: "password"
+    password_script: ""
     #password_script=echo ${DATABASE_PASSWORD}
     name: "postgres"
     adminUser: "admin user name"
@@ -143,14 +159,19 @@ createDBJob:
 GATEWAY_SYSTEM_TYPE: "legacy-ingress"
 GATEWAY_SYSTEM_NAME: "default-external-gateway"
 GATEWAY_SYSTEM_NAMESPACE: "gateway-system"
+PAAS_PLATFORM: "KUBERNETES"
+hueComponentLabel: "hue"
+trinoComponentLabel: "trino"
 
 ingress:
   # null = derive from GATEWAY_SYSTEM_TYPE (enabled when it contains "legacy-ingress"); set true/false to override.
   create: null
   type: "nginx"
   domain: ""
+  extraHosts: []
   tls:
     enabled: false
+    secretName: ""
     # secretName: hue-tls-cm
   annotations:
     gateway-api-converter.netcracker.com/ignore: "true"
@@ -193,6 +214,7 @@ ldap:
 
 databasescommon:
   enabled: false
+  additionalConfigs: {}
   configs:
     mongodb.properties: |
       connector.name=mongodb
@@ -250,6 +272,10 @@ trino:
   imagePullPolicy: "IfNotPresent"
   replicas: 1
   priorityClassName: ~
+  annotations: {}
+  affinity: {}
+  nodeSelector: {}
+  tolerations: []
   livenessProbe: {}
   readinessProbe: {}
   resources:
